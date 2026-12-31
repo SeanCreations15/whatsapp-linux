@@ -2,8 +2,6 @@ name: Release
 
 on:
   push:
-    branches: [main]
-    paths: [".github/workflows/release.yml"]
     tags: ["v*"]
 
 permissions:
@@ -11,7 +9,6 @@ permissions:
 
 jobs:
   appimage:
-    if: github.ref_type == 'tag' || github.event.head_commit.message == 'Publish WhatsApp Linux v0.2.4 AppImage'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -27,12 +24,6 @@ jobs:
         run: cd dist && sha256sum *.AppImage > SHA256SUMS
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.2.4' }}
-          target_commitish: ${{ github.sha }}
-          body: |
-            Download the x86_64 AppImage and SHA256SUMS into the same directory.
-            Run `sha256sum -c SHA256SUMS`, then `chmod +x WhatsApp-Linux-*.AppImage` and launch the file.
-            [Installation and desktop setup](https://github.com/SeanCreations15/whatsapp-linux#install-the-appimage)
           files: |
             dist/*.AppImage
             dist/SHA256SUMS
