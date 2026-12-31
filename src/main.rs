@@ -1,6 +1,7 @@
 mod prefs;
 mod theme;
 mod tray;
+mod update;
 mod web;
 use gtk::{gio, glib, prelude::*};
 use serde_json::{Value as V, json};
@@ -37,7 +38,7 @@ fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     fs::rename(tmp, path)
 }
 fn load() -> V {
-    let mut p = json!({"closeBehavior":"ask","launchAtLogin":false,"startHidden":false,"spellcheck":true,"spellcheckLanguage":"en_GB","appearance":*theme::DEFAULT,"window":{"width":1200,"height":800,"maximized":false,"zoomFactor":1.0}});
+    let mut p = json!({"automaticUpdates":true,"closeBehavior":"ask","launchAtLogin":false,"startHidden":false,"spellcheck":true,"spellcheckLanguage":"en_GB","appearance":*theme::DEFAULT,"window":{"width":1200,"height":800,"maximized":false,"zoomFactor":1.0}});
     if let Ok(data) = fs::read(dir().join("settings.json"))
         && let Ok(old) = serde_json::from_slice::<V>(&data)
     {
@@ -78,6 +79,7 @@ fn autostart(p: &V) -> std::io::Result<()> {
     write_private(&path,format!("[Desktop Entry]\nType=Application\nName={NAME}\nExec=\"{file}\"{arg}\nIcon={ID}\nTerminal=false\n").as_bytes())
 }
 struct Shell {
+    updater: Option<Rc<update::Updater>>,
     app: gtk::Application,
     win: gtk::ApplicationWindow,
     view: webkit6::WebView,
@@ -218,6 +220,7 @@ impl Shell {
         win.set_child(Some(&content));
         view.set_zoom_level(w["zoomFactor"].as_f64().unwrap_or(1.).clamp(0.5, 2.));
         let s = Rc::new(Self {
+            updater: update::Updater::installed(),
             win,
             view,
             app: app.clone(),
@@ -314,6 +317,9 @@ fn main() -> glib::ExitCode {
         let mut current = instance.borrow_mut();
         let first = current.is_none();
         let s = current.get_or_insert_with(|| Shell::new(app));
+        if first {
+            update::schedule(s);
+        }
         let link = args
             .iter()
             .find_map(|arg| web::deep(&arg.to_string_lossy()));

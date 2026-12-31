@@ -19,6 +19,7 @@ fn label(key: &str) -> String {
         "customCss" => "Custom CSS".into(),
         "spellcheckLanguage" => "Spelling dictionary".into(),
         "launchAtLogin" => "Launch at login".into(),
+        "automaticUpdates" => "Automatically install GitHub updates".into(),
         "startHidden" => "Start hidden at login".into(),
         _ => {
             let mut s = String::new();
@@ -256,6 +257,10 @@ impl Editor {
         let info=gtk::Label::builder().label("Right-click a misspelt word for suggestions. More languages are available by installing Hunspell dictionaries.").wrap(true).xalign(0.).build();
         info.add_css_class("dim-label");
         pages[0].append(&info);
+        if let Some(updater) = &self.shell.updater {
+            pages[0].append(&self.field("automaticUpdates", &draft["automaticUpdates"], false));
+            updater.controls(&pages[0]);
+        }
         let a = &draft["appearance"];
         pages[1].append(&self.field("enabled", &a["enabled"], true));
         let grid = gtk::Grid::builder()

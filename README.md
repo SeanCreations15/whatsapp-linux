@@ -4,17 +4,33 @@ An unofficial Linux desktop client for WhatsApp Web. The desktop app uses Rust, 
 
 ## Install the x86_64 AppImage
 
-Download the [x86_64 AppImage](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.0.1/WhatsApp-Linux-1.0.1-x86_64.AppImage) and [SHA256SUMS](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.0.1/SHA256SUMS) from [GitHub Releases](https://github.com/SeanCreations15/whatsapp-linux/releases/latest). Save both files in the same folder, then run these commands there.
+Download the [x86_64 AppImage](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.1.0/WhatsApp-Linux-1.1.0-x86_64.AppImage) and [SHA256SUMS](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.1.0/SHA256SUMS) from [GitHub Releases](https://github.com/SeanCreations15/whatsapp-linux/releases/latest). Save both files in the same folder, then run these commands there.
 
 ```sh
 sha256sum -c SHA256SUMS
-chmod +x WhatsApp-Linux-1.0.1-x86_64.AppImage
-./WhatsApp-Linux-1.0.1-x86_64.AppImage
+chmod +x WhatsApp-Linux-1.1.0-x86_64.AppImage
+./WhatsApp-Linux-1.1.0-x86_64.AppImage
 ```
 
 The AppImage uses your system's GTK 4.10+, WebKitGTK 6.0 API (WebKit 2.44+), GStreamer and desktop services. Use a compatible distribution with FUSE 2 or pass `--appimage-extract-and-run` if FUSE is unavailable. A locally built image may require newer libraries than the CI build.
 
 On your phone, open **WhatsApp → Linked devices → Link a device** and scan the QR code. WhatsApp Linux uses its own profile and leaves your previous login and settings untouched.
+
+## Automatic updates
+
+Install the AppImage with `packaging/install.sh` or move the verified image to `~/Applications/WhatsApp-Linux.AppImage`. Starting with v1.1.0, this exact path enables automatic updates on x86_64 Linux. Install `curl` and keep the directory writable. AppImages elsewhere and distribution packages are left alone.
+
+The app checks the latest stable GitHub release at startup and every 24 hours while running. In **Settings → General**, use **Check for updates now** to install a newer version or turn off **Automatically install GitHub updates** and click **Save**. A notification tells you when an update is ready. Quit with **Ctrl+Q** and reopen the app to use it. Closing to the tray keeps the current version running.
+
+The updater downloads over HTTPS from this repository, checks the AppImage format, architecture and SHA-256 against the release's `SHA256SUMS`, then atomically replaces the installed file. This trusts the GitHub release publisher. The checksum is not an independent signature. Failed downloads leave the installed app untouched.
+
+To roll back after an automatic update, quit the app and run the following. Disable automatic updates in Settings before restarting again if you want to stay on that version.
+
+```sh
+cd ~/Applications
+mv -f WhatsApp-Linux.AppImage.previous WhatsApp-Linux.AppImage
+WHATSAPP_DISABLE_AUTO_UPDATE=1 ./WhatsApp-Linux.AppImage
+```
 
 ## Desktop features
 
