@@ -214,9 +214,8 @@ impl Editor {
             return;
         };
         let old = stack.visible_child_name();
-        while let Some(child) = stack.first_child() {
-            stack.remove(&child)
-        }
+        // Keep the sidebar's pages alive while replacing their controls.
+        // Removing attached pages crashes GTK 4.14 during theme reset.
         let draft = self.draft.borrow();
         let mut pages = Vec::new();
         for name in [
@@ -232,11 +231,17 @@ impl Editor {
             page.set_margin_bottom(16);
             page.set_margin_start(20);
             page.set_margin_end(20);
-            let scroll = gtk::ScrolledWindow::builder()
-                .hscrollbar_policy(gtk::PolicyType::Never)
-                .child(&page)
-                .build();
-            stack.add_titled(&scroll, Some(name), name);
+            let scroll = stack
+                .child_by_name(name)
+                .map(|child| child.downcast::<gtk::ScrolledWindow>().unwrap())
+                .unwrap_or_else(|| {
+                    let scroll = gtk::ScrolledWindow::builder()
+                        .hscrollbar_policy(gtk::PolicyType::Never)
+                        .build();
+                    stack.add_titled(&scroll, Some(name), name);
+                    scroll
+                });
+            scroll.set_child(Some(&page));
             pages.push(page);
         }
         for k in [

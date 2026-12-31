@@ -381,6 +381,7 @@ mod integration {
         s.action("settings");
         assert_eq!(s.settings.upgrade().unwrap(), w);
         assert!(click(w.upcast_ref(), "Reset theme"));
+        assert!(click(w.upcast_ref(), "Reset theme"));
         assert!(click(w.upcast_ref(), "Save"));
         assert!(s.settings.upgrade().is_none());
         assert_eq!(load()["window"]["zoomFactor"], 1.1);
