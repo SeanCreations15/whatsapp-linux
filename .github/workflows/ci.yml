@@ -55,7 +55,10 @@ jobs:
 
   publish:
     needs: verify
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      github.event_name == 'push' &&
+      (startsWith(github.ref, 'refs/tags/v') ||
+       (github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v')))
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -68,4 +71,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag *.AppImage SHA256SUMS --generate-notes
+          image=$(awk 'NR==1 {print $2}' SHA256SUMS)
+          version=${image#WhatsApp-Linux-Rust-}
+          tag="v${version%-x86_64.AppImage}"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "$tag"
+          else
+            test "$(jq -r '.head_commit.message | split("\n")[0]' "$GITHUB_EVENT_PATH")" = "Release $tag"
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "WhatsApp Linux $tag" --latest "$image" SHA256SUMS \
+            --notes "Rust desktop client for Linux x86_64. Requires GTK 4.10+, WebKitGTK 6.0 (2.44+) and GStreamer. Download both files, run sha256sum -c SHA256SUMS, then make the AppImage executable. See the [installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$tag/README.md) for dependencies and desktop integration. When switching from Electron, link your phone again."

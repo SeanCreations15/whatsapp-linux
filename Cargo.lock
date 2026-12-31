@@ -1308,7 +1308,7 @@ dependencies = [
 
 [[package]]
 name = "whatsapp-linux"
-version = "1.0.0-beta.1"
+version = "1.0.0"
 dependencies = [
  "base64",
  "gtk4",

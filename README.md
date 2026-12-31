@@ -1,20 +1,20 @@
-# WhatsApp Linux (Rust preview)
+# WhatsApp Linux (Rust)
 
 An unofficial Linux desktop client for WhatsApp Web. The desktop app uses Rust, GTK4 and WebKitGTK. Cargo handles the build. No Node.js, npm or Electron is required. WhatsApp Web still runs its own JavaScript inside WebKit.
 
-## Try the x86_64 AppImage
+## Install the x86_64 AppImage
 
-Open [Rust CI](https://github.com/SeanCreations15/whatsapp-linux/actions/workflows/ci.yml?query=branch%3Arust-rewrite), select a successful preview build and download the **WhatsApp-Linux-Rust-x86_64** artifact while signed in to GitHub. Extract the ZIP into an empty folder and run these commands there.
+Download the [x86_64 AppImage](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.0.0/WhatsApp-Linux-Rust-1.0.0-x86_64.AppImage) and [SHA256SUMS](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.0.0/SHA256SUMS) from [GitHub Releases](https://github.com/SeanCreations15/whatsapp-linux/releases/latest). Save both files in the same folder, then run these commands there.
 
 ```sh
 sha256sum -c SHA256SUMS
-chmod +x WhatsApp-Linux-Rust-*.AppImage
-./WhatsApp-Linux-Rust-*.AppImage
+chmod +x WhatsApp-Linux-Rust-1.0.0-x86_64.AppImage
+./WhatsApp-Linux-Rust-1.0.0-x86_64.AppImage
 ```
 
 The AppImage uses your system's GTK 4.10+, WebKitGTK 6.0 API (WebKit 2.44+), GStreamer and desktop services. Use a compatible distribution with FUSE 2 or pass `--appimage-extract-and-run` if FUSE is unavailable. A locally built image may require newer libraries than the CI build.
 
-On your phone, open **WhatsApp → Linked devices → Link a device** and scan the QR code. The Rust preview uses its own profile and leaves your previous login and settings untouched.
+On your phone, open **WhatsApp → Linked devices → Link a device** and scan the QR code. The Rust version uses its own profile and leaves your previous login and settings untouched.
 
 ## Desktop features
 
@@ -32,7 +32,7 @@ Use current stable Rust with Cargo, a C compiler, pkg-config and the GTK4 and We
 
 ```sh
 sudo pacman -S --needed base-devel git rust gtk4 webkitgtk-6.0 gst-plugins-good gst-plugins-bad gst-libav pipewire xdg-desktop-portal hunspell-en_gb fuse2
-git clone --branch rust-rewrite https://github.com/SeanCreations15/whatsapp-linux.git
+git clone https://github.com/SeanCreations15/whatsapp-linux.git
 cd whatsapp-linux
 cargo build --locked --release
 ./target/release/whatsapp-linux
@@ -40,7 +40,7 @@ cargo build --locked --release
 
 On Ubuntu 24.04 the build dependencies include `build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev`. Use a current stable Rust toolchain.
 
-To package the local build, download the x86_64 [appimagetool AppImage](https://github.com/AppImage/appimagetool/releases) and make it executable. The [CI workflow](.github/workflows/ci.yml) includes the tool and runtime checksums used for the preview.
+To package the local build, download the x86_64 [appimagetool AppImage](https://github.com/AppImage/appimagetool/releases) and make it executable. The [CI workflow](.github/workflows/ci.yml) includes the tool and runtime checksums used for the release.
 
 ```sh
 chmod +x ~/Downloads/appimagetool-x86_64.AppImage
@@ -48,7 +48,7 @@ APPIMAGETOOL="$HOME/Downloads/appimagetool-x86_64.AppImage" packaging/build.sh
 packaging/install.sh
 ```
 
-The installer checks the image against `dist/SHA256SUMS` and adds **WhatsApp Linux (Rust)** to your application menu. It installs `~/Applications/WhatsApp-Linux-Rust.AppImage` and a shortcut at `~/.local/bin/whatsapp-linux-rust`. To install a CI build instead, extract its two files into `dist/` in this checkout and run `packaging/install.sh`.
+The installer checks the image against `dist/SHA256SUMS` and adds **WhatsApp Linux (Rust)** to your application menu. It installs `~/Applications/WhatsApp-Linux-Rust.AppImage` and a shortcut at `~/.local/bin/whatsapp-linux-rust`. To install a release build instead, place the AppImage and SHA256SUMS into `dist/` in this checkout and run `packaging/install.sh`.
 
 ## Tests
 
