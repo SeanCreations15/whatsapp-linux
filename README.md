@@ -88,7 +88,7 @@ presets, all of which can be edited further. Controls cover:
   opacity, blur, overlay, and pattern controls
 - Translucency, panel blur, reduced motion, high contrast, grayscale avatars,
   monochrome icons, underlined links, and custom scrollbars
-- Sanitized advanced CSS, live preview, reset, and JSON theme import/export
+- Advanced CSS with basic network-resource filtering, live preview, reset, and JSON theme import/export (import custom CSS only from trusted sources)
 
 Appearance changes apply only to this desktop client. WhatsApp can change its
 web design tokens or internal markup, so very specific advanced CSS may need
@@ -124,9 +124,10 @@ whatsapp-linux 'whatsapp://send?phone=15551234567'
 
 ## Alternative Arch Linux package
 
-The included `PKGBUILD` uses Arch's `electron43` runtime. It currently skips
-source checksum verification. Review the build file and verify the source
-archive before running this command from the repository root.
+The included `PKGBUILD` uses Arch's `electron44` runtime and builds the source
+from its matching release tag. If the recipe's version has not been released yet,
+use the recipe from the latest published tag. Source checksum verification is
+not yet pinned; verify the release source before running this command.
 
 ```sh
 makepkg -si

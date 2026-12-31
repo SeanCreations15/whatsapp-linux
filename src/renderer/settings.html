@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'" />
     <title>WhatsApp Linux Settings</title>
     <link rel="stylesheet" href="./base.css" />
   </head>
@@ -116,7 +116,7 @@
           </section>
 
           <section class="settings-section" data-section="advanced">
-            <div class="section-heading"><h2>Advanced CSS</h2><p>Add local CSS for details not covered above. Network-loading <code>url()</code> and <code>@import</code> rules are removed for privacy.</p></div>
+            <div class="section-heading"><h2>Advanced CSS</h2><p>Add local CSS for details not covered above. Basic <code>url()</code> and <code>@import</code> filtering reduces network loading but is not a security boundary. Only use CSS you trust.</p></div>
             <textarea name="customCss" data-appearance class="code-editor" maxlength="50000" spellcheck="false" placeholder="/* Example */&#10;[data-testid='msg-container'] { opacity: .95; }"></textarea>
             <p class="warning">WhatsApp can change its internal markup without notice. Use design tokens where possible and reset this field if the interface breaks.</p>
           </section>

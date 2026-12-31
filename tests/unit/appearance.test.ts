@@ -78,6 +78,12 @@ describe("appearance stylesheet", () => {
 });
 
 describe("wallpaper storage", () => {
+  it("accepts only app-managed wallpaper names in imported settings", () => {
+    expect(validateAppearance({ wallpaperFile: "wallpaper.webp" }).wallpaperFile).toBe("wallpaper.webp");
+    expect(validateAppearance({ wallpaperFile: "sample.png" }).wallpaperFile).toBe("");
+    expect(validateAppearance({ wallpaperFile: ".." }).wallpaperFile).toBe("");
+  });
+
   it("loads only a supported app-owned wallpaper file", () => {
     const directory = mkdtempSync(join(tmpdir(), "wa-wallpaper-test-"));
     directories.push(directory);

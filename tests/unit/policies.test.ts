@@ -4,6 +4,7 @@ import {
   extractDeepLink,
   isAllowedPermission,
   isDeepLink,
+  isLocalUiUrl,
   isMainAppUrl,
   isSafeExternalUrl,
   isTrustedWhatsAppUrl,
@@ -49,6 +50,17 @@ describe("navigation policy", () => {
     ["javascript:alert(1)", false]
   ])("classifies safe external URL %s", (url, expected) => {
     expect(isSafeExternalUrl(url)).toBe(expected);
+  });
+});
+
+describe("local UI policy", () => {
+  const settingsUrl = "file:///opt/whatsapp-linux/out/renderer/settings.html";
+
+  it("accepts only the expected bundled document", () => {
+    expect(isLocalUiUrl(settingsUrl, settingsUrl)).toBe(true);
+    expect(isLocalUiUrl("file:///tmp/settings.html", settingsUrl)).toBe(false);
+    expect(isLocalUiUrl("https://web.whatsapp.com/settings.html", settingsUrl)).toBe(false);
+    expect(isLocalUiUrl("file:///opt/whatsapp-linux/out/renderer/error.html", settingsUrl)).toBe(false);
   });
 });
 

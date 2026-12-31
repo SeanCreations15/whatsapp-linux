@@ -28,6 +28,11 @@ export function isMainAppUrl(rawUrl: string): boolean {
   }
 }
 
+export function isLocalUiUrl(rawUrl: string, expectedUrl: string): boolean {
+  // Privileged local windows only load their own exact bundled document.
+  return expectedUrl.startsWith("file:") && rawUrl === expectedUrl;
+}
+
 export function isDeepLink(rawUrl: string): boolean {
   try {
     return new URL(rawUrl).protocol === "whatsapp:";

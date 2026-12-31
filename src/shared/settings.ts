@@ -207,7 +207,8 @@ export function validateAppearance(value: unknown): AppearanceSettings {
   result.chatListBackground = colorValue(input.chatListBackground, result.sidebarBackground);
   result.wallpaperMode = enumValue(input.wallpaperMode, ["default", "solid", "gradient", "image"], result.wallpaperMode);
   result.gradientAngle = Math.round(numberInRange(input.gradientAngle, result.gradientAngle, 0, 360));
-  result.wallpaperFile = stringValue(input.wallpaperFile, "", 180).replace(/[^a-zA-Z0-9._-]/g, "");
+  const wallpaperFile = stringValue(input.wallpaperFile, "", 180);
+  result.wallpaperFile = /^wallpaper\.(png|jpe?g|webp|gif)$/.test(wallpaperFile) ? wallpaperFile : "";
   result.wallpaperSize = enumValue(input.wallpaperSize, ["cover", "contain", "tile"], result.wallpaperSize);
   result.wallpaperPosition = enumValue(input.wallpaperPosition, ["center", "top", "bottom", "left", "right"], result.wallpaperPosition);
   result.wallpaperOpacity = numberInRange(input.wallpaperOpacity, result.wallpaperOpacity, 0.05, 1);

@@ -19,7 +19,7 @@ export function sanitizeCustomCss(css: string): string {
 }
 
 export function wallpaperDataUrl(appearance: AppearanceSettings, appearanceDirectory: string): string | undefined {
-  if (appearance.wallpaperMode !== "image" || !appearance.wallpaperFile) return undefined;
+  if (appearance.wallpaperMode !== "image" || !/^wallpaper\.(png|jpe?g|webp|gif)$/.test(appearance.wallpaperFile)) return undefined;
   const path = join(appearanceDirectory, appearance.wallpaperFile);
   if (!existsSync(path)) return undefined;
   const mime = ({ ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif" } as Record<string, string>)[extname(path).toLowerCase()];

@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   app,
   BrowserWindow,
@@ -24,6 +24,7 @@ import {
   chromeCompatibleUserAgent,
   extractDeepLink,
   isAllowedPermission,
+  isLocalUiUrl,
   isDeepLink,
   isMainAppUrl,
   isSafeExternalUrl,
@@ -207,6 +208,9 @@ function attachNavigationPolicy(window: BrowserWindow): void {
     attachSpellcheckMenu(childWindow);
     childWindow.webContents.on("did-finish-load", () => void applyAppearance(childWindow));
   });
+  window.webContents.on("will-redirect", (event) => {
+    if (event.isMainFrame && !isTrustedWhatsAppUrl(event.url)) event.preventDefault();
+  });
   window.webContents.on("will-navigate", (event, url) => {
     if (!isMainAppUrl(url)) {
       event.preventDefault();
@@ -246,18 +250,29 @@ function attachSpellcheckMenu(window: BrowserWindow): void {
   });
 }
 
-function attachLocalWindowPolicy(window: BrowserWindow): void {
+function attachLocalWindowPolicy(window: BrowserWindow, name: "settings.html" | "error.html"): void {
+  const expectedUrl = pathToFileURL(rendererFile(name)).href;
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (isSafeExternalUrl(url)) void shell.openExternal(url);
     return { action: "deny" };
   });
-  window.webContents.on("will-navigate", (event, url) => {
-    if (!url.startsWith("file:")) event.preventDefault();
+  window.webContents.on("will-frame-navigate", (event) => {
+    if (!event.isMainFrame || !isLocalUiUrl(event.url, expectedUrl)) event.preventDefault();
+  });
+  window.webContents.on("will-redirect", (event) => {
+    if (!event.isMainFrame || !isLocalUiUrl(event.url, expectedUrl)) event.preventDefault();
   });
 }
 
 function requireLocalUi(event: IpcMainInvokeEvent): void {
-  if (!event.senderFrame?.url.startsWith("file:")) throw new Error("Local UI access required");
+  const frame = event.senderFrame;
+  const localWindow = [settingsWindow, errorWindow].find((candidate) =>
+    candidate && !candidate.isDestroyed() && candidate.webContents === event.sender
+  );
+  const expectedUrl = pathToFileURL(rendererFile(localWindow === settingsWindow ? "settings.html" : "error.html")).href;
+  if (!localWindow || !frame || frame.parent !== null || !isLocalUiUrl(frame.url, expectedUrl)) {
+    throw new Error("Local UI access required");
+  }
 }
 
 async function showLoadError(errorDescription: string): Promise<void> {
@@ -286,7 +301,7 @@ async function showLoadError(errorDescription: string): Promise<void> {
   errorWindow.on("closed", () => {
     errorWindow = null;
   });
-  attachLocalWindowPolicy(errorWindow);
+  attachLocalWindowPolicy(errorWindow, "error.html");
   await errorWindow.loadFile(rendererFile("error.html"));
 }
 
@@ -406,7 +421,7 @@ function openSettingsWindow(): void {
       nodeIntegration: false
     }
   });
-  attachLocalWindowPolicy(settingsWindow);
+  attachLocalWindowPolicy(settingsWindow, "settings.html");
   void settingsWindow.loadFile(rendererFile("settings.html"));
   settingsWindow.on("closed", () => {
     settingsWindow = null;
@@ -422,8 +437,8 @@ function configureSession(): void {
   appSession.setPermissionCheckHandler((_webContents, permission, requestingOrigin) =>
     isAllowedPermission(permission, requestingOrigin)
   );
-  appSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
-    callback(isAllowedPermission(permission, details.requestingUrl || webContents.getURL()));
+  appSession.setPermissionRequestHandler((_webContents, permission, callback, details) => {
+    callback(isAllowedPermission(permission, details.requestingUrl));
   });
   appSession.setDisplayMediaRequestHandler(async (request, callback) => {
     const isWayland = process.env.XDG_SESSION_TYPE === "wayland" || Boolean(process.env.WAYLAND_DISPLAY);
@@ -519,7 +534,23 @@ function registerIpc(): void {
     const result = settingsWindow ? await dialog.showOpenDialog(settingsWindow, options) : await dialog.showOpenDialog(options);
     const selected = result.filePaths[0];
     if (result.canceled || !selected) return undefined;
-    return validateAppearance(JSON.parse(readFileSync(selected, "utf8")) as unknown);
+    const appearance = validateAppearance(JSON.parse(readFileSync(selected, "utf8")) as unknown);
+    if (appearance.customCss.trim()) {
+      const warning: Electron.MessageBoxOptions = {
+        type: "warning",
+        title: "Import advanced CSS?",
+        message: "This theme contains custom CSS.",
+        detail: "CSS can alter the app and may load network resources. Only import advanced CSS from a source you trust. You can still use the theme’s colours and layout without its custom CSS.",
+        buttons: ["Import without CSS", "Import all", "Cancel"],
+        defaultId: 0,
+        cancelId: 2,
+        noLink: true
+      };
+      const choice = settingsWindow ? await dialog.showMessageBox(settingsWindow, warning) : await dialog.showMessageBox(warning);
+      if (choice.response === 2) return undefined;
+      if (choice.response !== 1) appearance.customCss = "";
+    }
+    return appearance;
   });
   ipcMain.handle("app:retry", (event) => {
     requireLocalUi(event);

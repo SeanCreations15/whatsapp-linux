@@ -1,12 +1,12 @@
 # Maintainer: WhatsApp Linux contributors
 pkgname=whatsapp-linux
-pkgver=0.2.4
+pkgver=0.2.5
 pkgrel=1
 pkgdesc="Unofficial WhatsApp Web desktop client for Linux"
 arch=('x86_64')
 url="https://github.com/SeanCreations15/whatsapp-linux"
 license=('MIT')
-depends=('electron43')
+depends=('electron44')
 optdepends=('pipewire: screen sharing under Wayland')
 makedepends=('nodejs' 'npm')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/SeanCreations15/$pkgname/archive/refs/tags/v$pkgver.tar.gz")
