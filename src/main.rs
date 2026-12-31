@@ -15,7 +15,7 @@ use std::{
 use webkit6::prelude::*;
 const ID: &str = "io.github.SeanCreations15.WhatsAppLinux";
 const HOME: &str = "https://web.whatsapp.com/";
-const NAME: &str = "WhatsApp Linux · Rust";
+const NAME: &str = "WhatsApp Linux";
 fn dir() -> PathBuf {
     glib::user_config_dir().join(ID)
 }
@@ -286,7 +286,12 @@ impl Shell {
             if let Some(s) = weak.upgrade() {
                 let title = v.title().unwrap_or_default();
                 let count = tray::unread(&title);
-                s.win.set_title(Some(if count > 0 { &title } else { NAME }));
+                let label = if count > 0 {
+                    format!("({count}) {NAME}")
+                } else {
+                    NAME.to_owned()
+                };
+                s.win.set_title(Some(&label));
                 if let Some(h) = &s.tray {
                     h.update(|t| t.unread = count);
                 }
@@ -373,7 +378,7 @@ mod integration {
             Some(HOME),
         );
         wait(|| s.view.title().is_some_and(|t| t.contains("(12)")));
-        assert_eq!(s.win.title().unwrap(), "(12) WhatsApp");
+        assert_eq!(s.win.title().unwrap(), "(12) WhatsApp Linux");
         s.action("in");
         assert!(s.view.zoom_level() > 1.0);
         s.action("settings");

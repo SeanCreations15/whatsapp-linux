@@ -1,20 +1,20 @@
-# WhatsApp Linux (Rust)
+# WhatsApp Linux
 
 An unofficial Linux desktop client for WhatsApp Web. The desktop app uses Rust, GTK4 and WebKitGTK. Cargo handles the build. No Node.js, npm or Electron is required. WhatsApp Web still runs its own JavaScript inside WebKit.
 
 ## Install the x86_64 AppImage
 
-Download the [x86_64 AppImage](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.0.0/WhatsApp-Linux-Rust-1.0.0-x86_64.AppImage) and [SHA256SUMS](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.0.0/SHA256SUMS) from [GitHub Releases](https://github.com/SeanCreations15/whatsapp-linux/releases/latest). Save both files in the same folder, then run these commands there.
+Download the [x86_64 AppImage](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.0.1/WhatsApp-Linux-1.0.1-x86_64.AppImage) and [SHA256SUMS](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.0.1/SHA256SUMS) from [GitHub Releases](https://github.com/SeanCreations15/whatsapp-linux/releases/latest). Save both files in the same folder, then run these commands there.
 
 ```sh
 sha256sum -c SHA256SUMS
-chmod +x WhatsApp-Linux-Rust-1.0.0-x86_64.AppImage
-./WhatsApp-Linux-Rust-1.0.0-x86_64.AppImage
+chmod +x WhatsApp-Linux-1.0.1-x86_64.AppImage
+./WhatsApp-Linux-1.0.1-x86_64.AppImage
 ```
 
 The AppImage uses your system's GTK 4.10+, WebKitGTK 6.0 API (WebKit 2.44+), GStreamer and desktop services. Use a compatible distribution with FUSE 2 or pass `--appimage-extract-and-run` if FUSE is unavailable. A locally built image may require newer libraries than the CI build.
 
-On your phone, open **WhatsApp → Linked devices → Link a device** and scan the QR code. The Rust version uses its own profile and leaves your previous login and settings untouched.
+On your phone, open **WhatsApp → Linked devices → Link a device** and scan the QR code. WhatsApp Linux uses its own profile and leaves your previous login and settings untouched.
 
 ## Desktop features
 
@@ -48,7 +48,7 @@ APPIMAGETOOL="$HOME/Downloads/appimagetool-x86_64.AppImage" packaging/build.sh
 packaging/install.sh
 ```
 
-The installer checks the image against `dist/SHA256SUMS` and adds **WhatsApp Linux (Rust)** to your application menu. It installs `~/Applications/WhatsApp-Linux-Rust.AppImage` and a shortcut at `~/.local/bin/whatsapp-linux-rust`. To install a release build instead, place the AppImage and SHA256SUMS into `dist/` in this checkout and run `packaging/install.sh`.
+The installer checks the image against `dist/SHA256SUMS` and adds **WhatsApp Linux** to your application menu. It installs `~/Applications/WhatsApp-Linux.AppImage` and a shortcut at `~/.local/bin/whatsapp-linux`. To install a release build instead, place the AppImage and SHA256SUMS into `dist/` in this checkout and run `packaging/install.sh`.
 
 ## Tests
 

@@ -1,5 +1,7 @@
-pkgname=whatsapp-linux-rust
-pkgver=1.0.0
+pkgname=whatsapp-linux
+conflicts=("whatsapp-linux-rust")
+replaces=("whatsapp-linux-rust")
+pkgver=1.0.1
 pkgrel=1
 pkgdesc="Unofficial WhatsApp Web client using GTK4 and WebKitGTK"
 arch=('x86_64')
@@ -20,6 +22,5 @@ package() {
   install -Dm755 target/release/whatsapp-linux "$pkgdir/usr/bin/$pkgname"
   install -Dm644 assets/icon.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/$id.png"
   install -Dm644 packaging/$id.desktop "$pkgdir/usr/share/applications/$id.desktop"
-  sed -i "s/^Exec=whatsapp-linux/Exec=$pkgname/" "$pkgdir/usr/share/applications/$id.desktop"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

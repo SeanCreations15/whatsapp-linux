@@ -1,4 +1,4 @@
-name: Rust CI
+name: WhatsApp Linux CI
 on: [push, pull_request]
 permissions:
   contents: read
@@ -48,9 +48,24 @@ jobs:
           chmod +x target/appimagetool
           APPIMAGETOOL=target/appimagetool packaging/build.sh
           cd dist && sha256sum -c SHA256SUMS
+      - name: Check the installed name and autostart upgrade
+        run: |
+          export HOME="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
+          id=io.github.SeanCreations15.WhatsAppLinux
+          startup="$XDG_CONFIG_HOME/autostart/$id.desktop"
+          packaging/install.sh
+          test ! -e "$startup"
+          mkdir -p "$XDG_CONFIG_HOME/autostart"
+          printf '[Desktop Entry]\nName=WhatsApp Linux · Rust\nExec="%s/Applications/WhatsApp-Linux-Rust.AppImage" --hidden\n' "$HOME" > "$startup"
+          packaging/install.sh
+          grep -Fx 'Name=WhatsApp Linux' "$XDG_DATA_HOME/applications/$id.desktop"
+          grep -Fx 'Name=WhatsApp Linux' "$startup"
+          grep -Fx "Exec=\"$HOME/Applications/WhatsApp-Linux.AppImage\" --hidden" "$startup"
+          test -x "$HOME/.local/bin/whatsapp-linux"
       - uses: actions/upload-artifact@v4
         with:
-          name: WhatsApp-Linux-Rust-x86_64
+          name: WhatsApp-Linux-x86_64
           path: dist/
 
   publish:
@@ -65,14 +80,14 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: WhatsApp-Linux-Rust-x86_64
+          name: WhatsApp-Linux-x86_64
       - name: Publish verified AppImage
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS
           image=$(awk 'NR==1 {print $2}' SHA256SUMS)
-          version=${image#WhatsApp-Linux-Rust-}
+          version=${image#WhatsApp-Linux-}
           tag="v${version%-x86_64.AppImage}"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             test "$GITHUB_REF_NAME" = "$tag"
@@ -81,4 +96,4 @@ jobs:
           fi
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "WhatsApp Linux $tag" --latest "$image" SHA256SUMS \
-            --notes "Rust desktop client for Linux x86_64. Requires GTK 4.10+, WebKitGTK 6.0 (2.44+) and GStreamer. Download both files, run sha256sum -c SHA256SUMS, then make the AppImage executable. See the [installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$tag/README.md) for dependencies and desktop integration. When switching from Electron, link your phone again."
+            --notes "WhatsApp Linux desktop client for Linux x86_64. Requires GTK 4.10+, WebKitGTK 6.0 (2.44+) and GStreamer. Download both files, run sha256sum -c SHA256SUMS, then make the AppImage executable. See the [installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$tag/README.md) for dependencies and desktop integration. When switching from Electron, link your phone again."
