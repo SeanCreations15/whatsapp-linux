@@ -2,6 +2,8 @@ name: Release
 
 on:
   push:
+    branches: [main]
+    paths: ["README.md"]
     tags: ["v*"]
 
 permissions:
@@ -9,6 +11,7 @@ permissions:
 
 jobs:
   appimage:
+    if: github.ref_type == 'tag' || github.event.head_commit.message == 'Document installation and publish the v0.2.4 AppImage'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -16,14 +19,17 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit
       - run: npm run check
       - run: xvfb-run -a npm run test:integration
       - run: npm run package:appimage -- --publish never
       - name: Create checksums
         run: cd dist && sha256sum *.AppImage > SHA256SUMS
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dist/*.AppImage
-            dist/SHA256SUMS
+      - name: Publish AppImage and checksum
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.2.4' }}
+        run: |
+          gh release create "$TAG" dist/*.AppImage dist/SHA256SUMS \
+            --target "$GITHUB_SHA" --title "WhatsApp Linux $TAG" \
+            --notes 'Download the x86_64 AppImage and SHA256SUMS into the same directory. [Follow the installation and desktop setup instructions](https://github.com/SeanCreations15/whatsapp-linux#install-the-appimage).'
