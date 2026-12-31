@@ -11,6 +11,53 @@ and an offline recovery screen.
 > WhatsApp is a trademark of WhatsApp LLC. The project uses an original icon
 > and does not implement or reverse-engineer WhatsApp's private protocol.
 
+## Install the AppImage
+
+[Download WhatsApp Linux v0.2.4 for x86_64](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v0.2.4/WhatsApp-Linux-0.2.4-x86_64.AppImage) ·
+[SHA256SUMS](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v0.2.4/SHA256SUMS) ·
+[Latest release](https://github.com/SeanCreations15/whatsapp-linux/releases/latest)
+
+The AppImage bundles Electron. You can install it for your account without
+Node.js or root access. Save both files in the same folder, open a terminal
+there, and run the following commands. Installation proceeds only if the
+checksum matches.
+
+```sh
+sha256sum -c SHA256SUMS &&
+  install -Dm755 WhatsApp-Linux-0.2.4-x86_64.AppImage "$HOME/Applications/WhatsApp-Linux.AppImage" &&
+  "$HOME/Applications/WhatsApp-Linux.AppImage"
+```
+
+On your phone, open WhatsApp → **Linked devices → Link a device** and scan
+the QR code in the desktop window.
+
+If the AppImage cannot mount, install FUSE 2 (`sudo pacman -S fuse2` on Arch)
+or run it without mounting using the command below.
+
+```sh
+"$HOME/Applications/WhatsApp-Linux.AppImage" --appimage-extract-and-run
+```
+
+### Add an application menu entry
+
+After installation, run these commands once to add the icon, menu entry,
+and a `whatsapp-linux` shortcut for shells with `~/.local/bin` on the PATH.
+
+```sh
+app="$HOME/Applications/WhatsApp-Linux.AppImage"
+share="$HOME/.local/share"
+base="https://raw.githubusercontent.com/SeanCreations15/whatsapp-linux/v0.2.4"
+mkdir -p "$HOME/.local/bin" "$share/applications" "$share/icons/hicolor/512x512/apps"
+ln -s "$app" "$HOME/.local/bin/whatsapp-linux"
+curl -fsSL "$base/assets/icon.png" -o "$share/icons/hicolor/512x512/apps/whatsapp-linux.png"
+curl -fsSL "$base/packaging/whatsapp-linux.desktop" |
+  sed "s|^Exec=.*|Exec=\"$app\" %u|" > "$share/applications/whatsapp-linux.desktop"
+```
+
+To update, quit from the tray, download the new AppImage and its checksum
+from **Latest release**, and repeat the installation with the new filename.
+Keep the destination path unchanged so the menu entry keeps working.
+
 ## Features
 
 - Persistent WhatsApp Web session in a sandboxed Electron partition
@@ -75,12 +122,11 @@ npm start -- --hidden
 whatsapp-linux 'whatsapp://send?phone=15551234567'
 ```
 
-## Arch Linux package
+## Alternative Arch Linux package
 
-The included `PKGBUILD` uses Arch's `electron43` runtime. Before publishing a
-release, replace its `SKIP` source checksum with the release archive's SHA-256.
-
-For a local package build from a release archive:
+The included `PKGBUILD` uses Arch's `electron43` runtime. It currently skips
+source checksum verification. Review the build file and verify the source
+archive before running this command from the repository root.
 
 ```sh
 makepkg -si
