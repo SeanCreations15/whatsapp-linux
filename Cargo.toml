@@ -1,0 +1,20 @@
+[package]
+name = "whatsapp-linux"
+version = "1.0.0-beta.1"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+gtk = {package="gtk4", version="0.11", features=["v4_10"]}
+webkit6 = {version="0.6",features=["v2_44"]}
+ksni = {version="0.4",features=["blocking"]}
+serde_json = {version="1",features=["preserve_order"]}
+url = "2"
+base64 = "0.22"
+regex = "1"
+
+[profile.dev]
+debug = 0
+[profile.release]
+strip = true
+opt-level = 2

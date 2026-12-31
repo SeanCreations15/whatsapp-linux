@@ -1,3 +1,0 @@
-#!/bin/sh
-export WHATSAPP_LINUX_EXECUTABLE=/usr/bin/whatsapp-linux
-exec /usr/bin/electron43 /usr/lib/whatsapp-linux/app.asar "$@"

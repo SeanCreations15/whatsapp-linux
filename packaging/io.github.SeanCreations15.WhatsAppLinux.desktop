@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=WhatsApp Linux (Rust)
+Comment=Unofficial WhatsApp Web client
+Exec=whatsapp-linux %u
+Icon=io.github.SeanCreations15.WhatsAppLinux
+Terminal=false
+Categories=Network;Chat;InstantMessaging;
+MimeType=x-scheme-handler/whatsapp;
+StartupWMClass=io.github.SeanCreations15.WhatsAppLinux
+Keywords=WhatsApp;Chat;Messaging;
+Actions=Settings;
+
+[Desktop Action Settings]
+Name=Settings
+Exec=whatsapp-linux --settings

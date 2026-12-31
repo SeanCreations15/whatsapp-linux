@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+root=$(dirname "$(readlink -f "$0")")
+export XDG_DATA_DIRS="$root/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+plugins="${XDG_DATA_HOME:-$HOME/.local/share}/io.github.SeanCreations15.WhatsAppLinux/gst"
+if [ -d "$plugins" ]; then
+    export GST_PLUGIN_PATH="$plugins${GST_PLUGIN_PATH:+:$GST_PLUGIN_PATH}"
+fi
+exec "$root/usr/bin/whatsapp-linux" "$@"

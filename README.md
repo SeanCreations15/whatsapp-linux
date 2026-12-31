@@ -1,149 +1,64 @@
-# WhatsApp Linux
+# WhatsApp Linux (Rust preview)
 
-WhatsApp Linux is a secure, lightweight desktop shell around the official
-[WhatsApp Web](https://web.whatsapp.com/) application, designed for Arch Linux
-and KDE Plasma/Wayland. It adds a native window, tray lifecycle, persistent
-linked-device login, notifications, media permissions, deep links, autostart,
-and an offline recovery screen.
+An unofficial Linux desktop client for WhatsApp Web. The desktop app uses Rust, GTK4 and WebKitGTK. Cargo handles the build. No Node.js, npm or Electron is required. WhatsApp Web still runs its own JavaScript inside WebKit.
 
-> **Unofficial project:** This software is not affiliated with, authorized,
-> maintained, sponsored, or endorsed by WhatsApp LLC or Meta Platforms, Inc.
-> WhatsApp is a trademark of WhatsApp LLC. The project uses an original icon
-> and does not implement or reverse-engineer WhatsApp's private protocol.
+## Try the x86_64 AppImage
 
-## Install the AppImage
-
-[Download WhatsApp Linux v0.2.4 for x86_64](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v0.2.4/WhatsApp-Linux-0.2.4-x86_64.AppImage) ·
-[SHA256SUMS](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v0.2.4/SHA256SUMS) ·
-[Latest release](https://github.com/SeanCreations15/whatsapp-linux/releases/latest)
-
-The AppImage bundles Electron. You can install it for your account without
-Node.js or root access. Save both files in the same folder, open a terminal
-there, and run the following commands. Installation proceeds only if the
-checksum matches.
+Open [Rust CI](https://github.com/SeanCreations15/whatsapp-linux/actions/workflows/ci.yml?query=branch%3Arust-rewrite), select a successful preview build and download the **WhatsApp-Linux-Rust-x86_64** artifact while signed in to GitHub. Extract the ZIP into an empty folder and run these commands there.
 
 ```sh
-sha256sum -c SHA256SUMS &&
-  install -Dm755 WhatsApp-Linux-0.2.4-x86_64.AppImage "$HOME/Applications/WhatsApp-Linux.AppImage" &&
-  "$HOME/Applications/WhatsApp-Linux.AppImage"
+sha256sum -c SHA256SUMS
+chmod +x WhatsApp-Linux-Rust-*.AppImage
+./WhatsApp-Linux-Rust-*.AppImage
 ```
 
-On your phone, open WhatsApp → **Linked devices → Link a device** and scan
-the QR code in the desktop window.
+The AppImage uses your system's GTK 4.10+, WebKitGTK 6.0 API (WebKit 2.44+), GStreamer and desktop services. Use a compatible distribution with FUSE 2 or pass `--appimage-extract-and-run` if FUSE is unavailable. A locally built image may require newer libraries than the CI build.
 
-If the AppImage cannot mount, install FUSE 2 (`sudo pacman -S fuse2` on Arch)
-or run it without mounting using the command below.
+On your phone, open **WhatsApp → Linked devices → Link a device** and scan the QR code. The Rust preview uses its own profile and leaves your previous login and settings untouched.
+
+## Desktop features
+
+- Single-instance window, remembered size, maximized state and zoom. Your compositor controls window placement.
+- Tray menu, unread count, background startup, desktop notifications and optional login autostart. Tray icons need a StatusNotifier host.
+- Seven theme presets, custom colours, wallpaper, fonts, chat appearance, live preview and theme import/export.
+- Spell checking, downloads, external browser links and registration as a handler for `whatsapp://` links.
+- Camera, microphone and screen-sharing permission prompts. Availability depends on WhatsApp Web, WebKit, codecs and desktop portals. Calls and sharing still need testing with a linked account.
+
+Use **Ctrl+,** for settings, **Ctrl+R** to reload, **Ctrl++**, **Ctrl+-** and **Ctrl+0** for zoom, and **Ctrl+Q** to quit. The launcher accepts `--settings` and `--hidden`.
+
+## Build and install
+
+Use current stable Rust with Cargo, a C compiler, pkg-config and the GTK4 and WebKitGTK development libraries. On Arch or CachyOS, install the following packages. Use a portal backend for your desktop and install your preferred Hunspell dictionary.
 
 ```sh
-"$HOME/Applications/WhatsApp-Linux.AppImage" --appimage-extract-and-run
+sudo pacman -S --needed base-devel git rust gtk4 webkitgtk-6.0 gst-plugins-good gst-plugins-bad gst-libav pipewire xdg-desktop-portal hunspell-en_gb fuse2
+git clone --branch rust-rewrite https://github.com/SeanCreations15/whatsapp-linux.git
+cd whatsapp-linux
+cargo build --locked --release
+./target/release/whatsapp-linux
 ```
 
-### Add an application menu entry
+On Ubuntu 24.04 the build dependencies include `build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev`. Use a current stable Rust toolchain.
 
-After installation, run these commands once to add the icon, menu entry,
-and a `whatsapp-linux` shortcut for shells with `~/.local/bin` on the PATH.
+To package the local build, download the x86_64 [appimagetool AppImage](https://github.com/AppImage/appimagetool/releases) and make it executable. The [CI workflow](.github/workflows/ci.yml) includes the tool and runtime checksums used for the preview.
 
 ```sh
-app="$HOME/Applications/WhatsApp-Linux.AppImage"
-share="$HOME/.local/share"
-base="https://raw.githubusercontent.com/SeanCreations15/whatsapp-linux/v0.2.4"
-mkdir -p "$HOME/.local/bin" "$share/applications" "$share/icons/hicolor/512x512/apps"
-ln -s "$app" "$HOME/.local/bin/whatsapp-linux"
-curl -fsSL "$base/assets/icon.png" -o "$share/icons/hicolor/512x512/apps/whatsapp-linux.png"
-curl -fsSL "$base/packaging/whatsapp-linux.desktop" |
-  sed "s|^Exec=.*|Exec=\"$app\" %u|" > "$share/applications/whatsapp-linux.desktop"
+chmod +x ~/Downloads/appimagetool-x86_64.AppImage
+APPIMAGETOOL="$HOME/Downloads/appimagetool-x86_64.AppImage" packaging/build.sh
+packaging/install.sh
 ```
 
-To update, quit from the tray, download the new AppImage and its checksum
-from **Latest release**, and repeat the installation with the new filename.
-Keep the destination path unchanged so the menu entry keeps working.
+The installer checks the image against `dist/SHA256SUMS` and adds **WhatsApp Linux (Rust)** to your application menu. It installs `~/Applications/WhatsApp-Linux-Rust.AppImage` and a shortcut at `~/.local/bin/whatsapp-linux-rust`. To install a CI build instead, extract its two files into `dist/` in this checkout and run `packaging/install.sh`.
 
-## Features
-
-- Persistent WhatsApp Web session in a sandboxed Electron partition
-- Native tray with unread count, reload, settings, and explicit quit
-- Configurable close behavior, launch at login, start hidden, and spell checking
-- Selectable spelling dictionary and right-click corrections in message fields
-- Camera, microphone, notifications, downloads, and PipeWire screen sharing
-- `whatsapp://` deep-link and single-instance support
-- Strict navigation, origin-scoped permissions, and no Node.js access from the
-  remote WhatsApp page
-- Remembered window geometry, maximized state, and zoom
-- Offline error page with retry and diagnostics
-
-## Appearance Studio
-
-Open **Settings → Themes** to enable local visual customization. The studio
-includes WhatsApp, Midnight, OLED, Nord, Dracula, Solarized, and Rosé Pine
-presets, all of which can be edited further. Controls cover:
-
-- Application, sidebar base, sidebar header, search/filter strip, search box,
-  chat-list rows, panel, composer, text, link, selection, border, accent, and
-  incoming/outgoing message colours
-- Font family, custom installed font, scale, weight, line height, and letter
-  spacing
-- Interface density, sidebar and message width, avatar/bubble/control curves,
-  borders, shadows, and message spacing
-- Solid, gradient, or private local-image wallpapers with fit, position,
-  opacity, blur, overlay, and pattern controls
-- Translucency, panel blur, reduced motion, high contrast, grayscale avatars,
-  monochrome icons, underlined links, and custom scrollbars
-- Sanitized advanced CSS, live preview, reset, and JSON theme import/export
-
-Appearance changes apply only to this desktop client. WhatsApp can change its
-web design tokens or internal markup, so very specific advanced CSS may need
-maintenance after upstream interface updates.
-
-Features available inside chats are determined by WhatsApp Web. This project
-does not promise features exclusive to Meta's native Windows application.
-
-## Development
-
-Requires Node.js 22 or newer.
+## Tests
 
 ```sh
-npm ci
-npm run dev
+cargo fmt --check
+cargo clippy --release --locked --all-targets -- -D warnings
+cargo test --release --locked
+packaging/test-desktop.sh
 ```
 
-Quality checks and builds:
+The desktop test creates a temporary profile and private D-Bus session. Run it from a graphical session or use `xvfb-run -a packaging/test-desktop.sh`. Set `WHATSAPP_CHECK_LOGIN=1` for the optional online QR screen check.
 
-```sh
-npm run check
-npm run test:integration
-npm run build
-npm run package:appimage
-```
-
-The app accepts `--hidden`, `--settings`, and `whatsapp://…` arguments:
-
-```sh
-npm start -- --hidden
-whatsapp-linux 'whatsapp://send?phone=15551234567'
-```
-
-## Alternative Arch Linux package
-
-The included `PKGBUILD` uses Arch's `electron43` runtime. It currently skips
-source checksum verification. Review the build file and verify the source
-archive before running this command from the repository root.
-
-```sh
-makepkg -si
-```
-
-Install `pipewire` for screen sharing on Wayland. Camera and microphone access
-also depend on the permissions and services configured by your desktop.
-
-## Security model
-
-The remote application runs with Chromium sandboxing and context isolation,
-without Node integration. The preload bridge exposes nothing to remote pages;
-its narrow settings and recovery API is available only to bundled `file:`
-pages. Navigation and permissions are restricted to WhatsApp-owned origins.
-Authentication remains inside Electron's persistent Chromium session and is
-never inspected, exported, or copied into application preferences.
-
-## License
-
-[MIT](LICENSE)
+MIT licensed. This project is independent of WhatsApp and Meta.

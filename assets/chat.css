@@ -1,0 +1,68 @@
+:root {
+  --WAL-accent: {{accentColor}}; --WAL-wallpaper: {{wallpaper}};
+  --WDS-accent: {{accentColor}}; --WDS-accent-RGB: {{accentColorRgb}};
+  --WDS-secondary-positive: {{accentColor}}; --WDS-secondary-positive-RGB: {{accentColorRgb}};
+  --icon-primary: {{accentColor}}; --icon-high-emphasis: {{accentColor}}; --text-action: {{linkColor}};
+  --app-background: {{appBackground}}; --background-default: {{appBackground}}; --background-default-rgb: {{appBackgroundRgb}};
+  --app-background-deeper: {{borderColor}}; --splashscreen-startup-background: {{appBackground}};
+  --splashscreen-startup-background-rgb: {{appBackgroundRgb}}; --splashscreen-primary-title: {{primaryText}};
+  --splashscreen-secondary-lighter: {{secondaryText}}; --splashscreen-progress-primary: {{accentColor}};
+  --WDS-surface-default: {{appBackground}}; --WDS-surface-default-RGB: {{appBackgroundRgb}};
+  --WDS-background-wash-plain: {{appBackground}}; --WDS-background-wash-plain-RGB: {{appBackgroundRgb}};
+  --WDS-background-elevated-wash-plain: {{appBackground}}; --WDS-background-elevated-wash-plain-RGB: {{appBackgroundRgb}};
+  --panel-background: {{sidebarBackground}}; --panel-background-rgb: {{sidebarBackgroundRgb}};
+  --panel-background-deep: {{panelBackground}}; --picker-background: {{panelBackground}};
+  --navbar-background: {{panelBackground}}; --WDS-components-surface-nav-bar: {{panelBackground}};
+  --WDS-components-surface-nav-bar-RGB: {{panelBackgroundRgb}}; --WDS-surface-emphasized: {{panelBackground}};
+  --WDS-surface-elevated-emphasized: {{panelBackground}}; --WDS-systems-chat-surface-tray: {{panelBackground}};
+  --WDS-background-wash-inset: {{panelBackground}}; --WDS-background-wash-inset-RGB: {{panelBackgroundRgb}};
+  --WDS-background-elevated-wash-inset: {{panelBackground}}; --WDS-background-elevated-wash-inset-RGB: {{panelBackgroundRgb}};
+  --WDS-systems-chat-surface-composer: {{composerBackground}}; --WDS-systems-chat-surface-composer-RGB: {{composerBackgroundRgb}};
+  --panel-input-background: {{composerBackground}}; --compose-panel-background-hover: {{panelBackground}};
+  --incoming-background: {{incomingBubble}}; --WDS-systems-bubble-surface-incoming: {{incomingBubble}};
+  --WDS-systems-bubble-surface-incoming-RGB: {{incomingBubbleRgb}};
+  --outgoing-background: {{outgoingBubble}}; --WDS-systems-bubble-surface-outgoing: {{outgoingBubble}};
+  --WDS-systems-bubble-surface-outgoing-RGB: {{outgoingBubbleRgb}};
+  --primary: {{primaryText}}; --primary-strong: {{primaryText}}; --primary-stronger: {{primaryText}};
+  --primary-rgb: {{primaryTextRgb}}; --primary-strong-rgb: {{primaryTextRgb}}; --primary-stronger-rgb: {{primaryTextRgb}};
+  --message-primary: {{primaryText}}; --text-primary-strong: {{primaryText}}; --secondary: {{secondaryText}};
+  --message-primary-rgb: {{primaryTextRgb}}; --icon: {{secondaryText}}; --icon-strong: {{secondaryText}};
+  --primary-muted: {{secondaryText}}; --text-muted: {{secondaryText}}; --border-deeper: {{borderColor}};
+  --WDS-systems-chat-background-wallpaper: {{wallpaperColor}}; --WDS-systems-chat-background-wallpaper-RGB: {{wallpaperColorRgb}};
+  --radius-app: {{controlRadius}}px; --border-bubble: {{borderColor}};
+}
+html, body, #app { font-family: {{font}}, system-ui, sans-serif !important; font-size: {{fontPercent}}% !important; filter: {{contrast}}; }
+body, button, input, textarea, select { font-family: inherit !important; letter-spacing: {{letterSpacing}}px !important; }
+body { line-height: {{lineHeight}} !important; font-weight: {{fontWeight}}; background: {{appBackground}} !important; }
+::selection { background: {{selectionColor}} !important; color: {{primaryText}} !important; }
+a { color: {{linkColor}} !important; text-decoration: {{decoration}} !important; }
+{{wallpaperRules}}
+{{hideWallpaperPattern}}
+[data-testid="cell-frame-container"], [role="listitem"] { min-height: calc(72px * {{density}}) !important; }
+[data-testid="msg-container"] { margin-block: {{bubbleSpacing}}px !important; max-width: {{messageWidth}}% !important; }
+[data-testid="msg-container"] > div, [data-testid="msg-container"] [class*="copyable"] {
+  border-radius: {{bubbleRadius}}px !important; border-width: {{borderWidth}}px !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,{{shadow}}) !important;
+}
+button, input, textarea, [role="button"], [role="dialog"] { border-radius: {{controlRadius}}px !important; }
+img[draggable="false"], [data-testid*="avatar"] img { border-radius: {{avatarRadius}}% !important; filter: {{avatarFilter}}; }
+[data-icon] { {{monochromeIcons}} }
+[data-testid="wa-web-main-screen"] > div > div:has([data-testid="chat-list-search-container"]) {
+  flex: 0 0 {{sidebarWidth}}px !important; width: {{sidebarWidth}}px !important;
+  min-width: {{sidebarWidth}}px !important; max-width: {{sidebarWidth}}px !important;
+}
+[data-testid="drawer-left"] { width: {{sidebarWidth}}px !important; min-width: {{sidebarWidth}}px !important; max-width: {{sidebarWidth}}px !important; }
+[data-testid="chatlist-header"] { background-color: {{sidebarHeaderBackground}}{{panelAlpha}} !important; backdrop-filter: blur({{panelBlur}}px); }
+[data-testid="chat-list-search-container"], [role="tablist"] { background-color: {{sidebarSearchBackground}}{{panelAlpha}} !important; backdrop-filter: blur({{panelBlur}}px); }
+[data-testid="chat-list-search-container"] { margin-bottom: 0 !important; }
+[data-testid="chat-list-search-container"] div:has(> div > input[role="textbox"]),
+[data-testid="chat-list-search-container"] div:has(> input[role="textbox"]) { background-color: {{sidebarSearchInputBackground}} !important; }
+[data-testid="chat-list"], [data-testid="cell-frame-container"] { background-color: {{chatListBackground}}{{panelAlpha}} !important; backdrop-filter: blur({{panelBlur}}px); }
+header:not([data-testid="chatlist-header"]) { background-color: {{panelBackground}}{{panelAlpha}} !important; backdrop-filter: blur({{panelBlur}}px); }
+[data-testid="conversation-panel-wrapper"] footer { background-color: transparent !important; backdrop-filter: none; }
+[data-testid="compose-box"] div:has(> div > [data-testid="conversation-compose-box-input"]) { margin-block: 6px !important; }
+{{customScrollbars}}
+[data-testid="wa-web-main-screen"] div:has(> div > [data-testid="chat-list"]) { scrollbar-width: none !important; }
+[data-testid="wa-web-main-screen"] div:has(> div > [data-testid="chat-list"])::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+{{reducedMotion}}
+{{customCss}}

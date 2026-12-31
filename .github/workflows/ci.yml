@@ -1,23 +1,59 @@
-name: CI
-
-on:
-  push:
-  pull_request:
-
+name: Rust CI
+on: [push, pull_request]
 permissions:
   contents: read
-
 jobs:
   verify:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - name: Install desktop libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev xvfb dbus-x11 desktop-file-utils
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add rustfmt clippy
+      - uses: actions/cache@v4
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: xvfb-run -a npm run test:integration
-      - run: npm run build
-      - run: npm audit --audit-level=high
+          path: |
+            ~/.cargo/registry
+            target/release
+          key: gtk4-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --release --all-targets -- -D warnings
+      - run: cargo test --release --locked
+      - run: xvfb-run -a packaging/test-desktop.sh
+        env:
+          WEBKIT_DISABLE_DMABUF_RENDERER: '1'
+      - name: Build and verify AppImage
+        run: |
+          desktop-file-validate packaging/*.desktop
+          curl -fsSL https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o target/appimagetool
+          curl -fsSL https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 -o target/runtime-x86_64
+          echo 'e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03  target/appimagetool' | sha256sum -c -
+          echo '617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  target/runtime-x86_64' | sha256sum -c -
+          chmod +x target/appimagetool
+          APPIMAGETOOL=target/appimagetool packaging/build.sh
+          cd dist && sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WhatsApp-Linux-Rust-x86_64
+          path: dist/
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: WhatsApp-Linux-Rust-x86_64
+      - name: Publish verified AppImage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag *.AppImage SHA256SUMS --generate-notes

@@ -1,0 +1,9 @@
+[data-testid="conversation-panel-body"], [data-testid="conversation-panel-messages"] { position: relative; overflow: hidden; background: {{wallpaperColor}} !important; }
+[data-testid="conversation-panel-body"]::after, [data-testid="conversation-panel-messages"]::after {
+  content: ""; position: absolute; z-index: 0; inset: -{{inset}}px; pointer-events: none;
+  background-color: rgba({{wallpaperOverlayRgb}}, {{wallpaperOverlayOpacity}}); background-image: {{wallpaper}} !important;
+  background-size: {{wallpaperSize}} !important; background-position: {{wallpaperPosition}} !important;
+  background-repeat: {{repeat}} !important;
+  background-blend-mode: normal; opacity: {{wallpaperOpacity}}; filter: blur({{wallpaperBlur}}px);
+}
+[data-testid="conversation-panel-body"] > *, [data-testid="conversation-panel-messages"] > * { position: relative; z-index: 1; }

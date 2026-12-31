@@ -1,0 +1,35 @@
+{
+  "preset": [
+    "whatsapp",
+    "midnight",
+    "oled",
+    "nord",
+    "dracula",
+    "solarized",
+    "rose",
+    "custom"
+  ],
+  "nativeTheme": [
+    "system",
+    "light",
+    "dark"
+  ],
+  "wallpaperMode": [
+    "default",
+    "solid",
+    "gradient",
+    "image"
+  ],
+  "wallpaperSize": [
+    "cover",
+    "contain",
+    "tile"
+  ],
+  "wallpaperPosition": [
+    "center",
+    "top",
+    "bottom",
+    "left",
+    "right"
+  ]
+}
