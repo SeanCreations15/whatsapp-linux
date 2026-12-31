@@ -10,7 +10,7 @@ jobs:
       - name: Install desktop libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev xvfb dbus-x11 desktop-file-utils
+          sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev xvfb dbus-x11 desktop-file-utils hunspell-en-gb gdb
           rustup update stable --no-self-update
           rustup default stable
           rustup component add rustfmt clippy
@@ -23,8 +23,17 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --release --all-targets -- -D warnings
       - run: cargo test --release --locked
-      - run: xvfb-run -a packaging/test-desktop.sh
+      - name: Exercise GTK and WebKit under Xvfb
+        run: |
+          if ! xvfb-run -a packaging/test-desktop.sh; then
+            export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="gdb -q -batch -ex=run -ex=bt --args"
+            xvfb-run -a packaging/test-desktop.sh
+            exit 1
+          fi
         env:
+          GSK_RENDERER: cairo
+          RUST_MIN_STACK: "16777216"
+          WEBKIT_DISABLE_COMPOSITING_MODE: "1"
           WEBKIT_DISABLE_DMABUF_RENDERER: '1'
           # The hosted Ubuntu runner blocks bubblewrap user namespaces.
           # Only this offline fixture runs without the WebKit sandbox.
