@@ -47,7 +47,8 @@ jobs:
           echo '617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  target/runtime-x86_64' | sha256sum -c -
           chmod +x target/appimagetool
           APPIMAGETOOL=target/appimagetool packaging/build.sh
-          cd dist && sha256sum -c SHA256SUMS
+          (cd dist && sha256sum -c SHA256SUMS)
+          packaging/test-apprun.sh "dist/$(awk 'NR==1 {print $2}' dist/SHA256SUMS)"
       - name: Check the installed name and autostart upgrade
         run: |
           export HOME="$(mktemp -d)"
@@ -94,6 +95,7 @@ jobs:
           else
             test "$(jq -r '.head_commit.message | split("\n")[0]' "$GITHUB_EVENT_PATH")" = "Release $tag"
           fi
+          notes=$(jq -r '.head_commit.message // "" | split("\n") | .[2:] | join("\n")' "$GITHUB_EVENT_PATH")
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "WhatsApp Linux $tag" --latest "$image" SHA256SUMS \
-            --notes "WhatsApp Linux desktop client for Linux x86_64. Requires GTK 4.10+, WebKitGTK 6.0 (2.44+) and GStreamer. Download both files, run sha256sum -c SHA256SUMS, then make the AppImage executable. See the [installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$tag/README.md) for dependencies and desktop integration. When switching from Electron, link your phone again."
+            --notes "$notes"$'\n\n'"WhatsApp Linux desktop client for Linux x86_64. Requires GTK 4.10+, WebKitGTK 6.0 (2.44+) and GStreamer. Download both files, run sha256sum -c SHA256SUMS, then make the AppImage executable. See the [installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$tag/README.md) for dependencies and desktop integration. When switching from Electron, link your phone again."

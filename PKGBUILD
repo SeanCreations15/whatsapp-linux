@@ -1,7 +1,7 @@
 pkgname=whatsapp-linux
 conflicts=("whatsapp-linux-rust")
 replaces=("whatsapp-linux-rust")
-pkgver=1.1.0
+pkgver=1.1.1
 pkgrel=1
 pkgdesc="Unofficial WhatsApp Web client using GTK4 and WebKitGTK"
 arch=('x86_64')

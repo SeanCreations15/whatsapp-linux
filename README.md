@@ -4,17 +4,21 @@ An unofficial Linux desktop client for WhatsApp Web. The desktop app uses Rust, 
 
 ## Install the x86_64 AppImage
 
-Download the [x86_64 AppImage](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.1.0/WhatsApp-Linux-1.1.0-x86_64.AppImage) and [SHA256SUMS](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.1.0/SHA256SUMS) from [GitHub Releases](https://github.com/SeanCreations15/whatsapp-linux/releases/latest). Save both files in the same folder, then run these commands there.
+Download the [x86_64 AppImage](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.1.1/WhatsApp-Linux-1.1.1-x86_64.AppImage) and [SHA256SUMS](https://github.com/SeanCreations15/whatsapp-linux/releases/download/v1.1.1/SHA256SUMS) from [GitHub Releases](https://github.com/SeanCreations15/whatsapp-linux/releases/latest). Save both files in the same folder, then run these commands there.
 
 ```sh
 sha256sum -c SHA256SUMS
-chmod +x WhatsApp-Linux-1.1.0-x86_64.AppImage
-./WhatsApp-Linux-1.1.0-x86_64.AppImage
+chmod +x WhatsApp-Linux-1.1.1-x86_64.AppImage
+./WhatsApp-Linux-1.1.1-x86_64.AppImage
 ```
 
 The AppImage uses your system's GTK 4.10+, WebKitGTK 6.0 API (WebKit 2.44+), GStreamer and desktop services. Use a compatible distribution with FUSE 2 or pass `--appimage-extract-and-run` if FUSE is unavailable. A locally built image may require newer libraries than the CI build.
 
 On your phone, open **WhatsApp → Linked devices → Link a device** and scan the QR code. WhatsApp Linux uses its own profile and leaves your previous login and settings untouched.
+
+### Rendering on Wayland
+
+The AppImage defaults to GTK’s OpenGL renderer and disables WebKit’s DMA-BUF renderer to prevent blank windows after starting in the tray. These settings apply only to WhatsApp Linux. The launcher respects explicit `GSK_RENDERER` and `WEBKIT_DISABLE_DMABUF_RENDERER` overrides.
 
 ## Automatic updates
 
